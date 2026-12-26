@@ -1,0 +1,14 @@
+workflows:
+  junaid-ai-apk:
+    name: JUNAID AI APK
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      java: 17
+    scripts:
+      - name: Gradle wrapper banana
+        script: gradle wrapper --gradle-version 8.11.1
+      - name: APK build
+        script: ./gradlew :app:assembleRelease
+    artifacts:
+      - app/build/outputs/apk/release/*.apk
