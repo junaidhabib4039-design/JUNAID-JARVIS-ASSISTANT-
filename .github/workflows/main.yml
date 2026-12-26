@@ -5,9 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: ZIP kholna
+      - name: Project dhoondhna
         run: |
-          if [ -f JUNAID_AI_Fast.zip ]; then unzip -o JUNAID_AI_Fast.zip; fi
+          zip=$(find . -name 'JUNAID_AI_Fast*.zip' | head -n 1)
+          if [ -n "$zip" ]; then unzip -o "$zip" -d fast; root=fast; else root=.; fi
+          file=$(find "$root" -name settings.gradle.kts | head -n 1)
+          if [ -z "$file" ]; then
+            echo "Project nahi mila. Repo mein ye files hain:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          echo "DIR=$(dirname "$file")" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -15,8 +23,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - run: gradle :app:assembleRelease
+      - run: gradle -p "$DIR" :app:assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: JUNAID-AI-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: '**/build/outputs/apk/release/*.apk'
